@@ -1,0 +1,337 @@
+﻿{
+    "openapi":  "3.1.0",
+    "info":  {
+                 "title":  "VIGIPILOTE API Documentation",
+                 "version":  "1.0.0",
+                 "description":  "VIGIPILOTE - API complÃ¨te de gestion des prospections commerciales avec authentification OAuth2, MFA, hiÃ©rarchie managÃ©riale, multi-assignation des visites, suivi commercial et audit trail."
+             },
+    "servers":  [
+                    {
+                        "url":  "http://127.0.0.1:8000/api"
+                    }
+                ],
+    "tags":  [
+                 {
+                     "name":  "Authentification"
+                 },
+                 {
+                     "name":  "Users"
+                 },
+                 {
+                     "name":  "Admin - Permissions"
+                 }
+             ],
+    "security":  [
+                     {
+                         "http":  ""
+                     },
+                     {
+                         "http":  ""
+                     }
+                 ],
+    "paths":  {
+                  "/auth/register":  {
+                                         "post":  "@{operationId=register.store; tags=System.Object[]; requestBody=; responses=}"
+                                     },
+                  "/auth/login":  {
+                                      "post":  "@{operationId=passwordGrant.issueToken; tags=System.Object[]; requestBody=; responses=}"
+                                  },
+                  "/auth/logout":  {
+                                       "post":  "@{operationId=passwordGrant.logout; tags=System.Object[]; responses=}"
+                                   },
+                  "/auth/email/verify/{id}/{hash}":  {
+                                                         "get":  "@{operationId=verification.verify_api; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                     },
+                  "/auth/email/verification-notification":  {
+                                                                "post":  "@{operationId=emailVerification.resend; tags=System.Object[]; responses=}"
+                                                            },
+                  "/auth/forgot-password":  {
+                                                "post":  "@{operationId=passwordReset.sendLink; tags=System.Object[]; requestBody=; responses=}"
+                                            },
+                  "/auth/reset-password":  {
+                                               "post":  "@{operationId=passwordReset.reset; tags=System.Object[]; requestBody=; responses=}"
+                                           },
+                  "/auth/social/{provider}/redirect":  {
+                                                           "get":  "@{operationId=social.redirect; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                       },
+                  "/auth/social/{provider}/callback":  {
+                                                           "get":  "@{operationId=social.callback; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                       },
+                  "/auth/social/{provider}/token":  {
+                                                        "post":  "@{operationId=social.fromToken; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}"
+                                                    },
+                  "/auth/me":  {
+                                   "get":  "@{operationId=me.show; summary=Get authenticated user information with roles, permissions, hierarchy and stats\r\n\r\nReturns complete information about the authenticated user including:\r\n- Basic profile (id, name, email, is_active, last_login_at)\r\n- Roles and permissions\r\n- Manager information (if applicable)\r\n- Subordinates list (if user is a manager)\r\n- Personal statistics (visits, reports, follow-ups, reminders)\r\n- Metadata (is_manager, hierarchy_depth); tags=System.Object[]; responses=}"
+                               },
+                  "/auth/mfa/totp/setup":  {
+                                               "post":  "@{operationId=mfa.setupTotp; tags=System.Object[]; responses=}"
+                                           },
+                  "/auth/mfa/totp/enable":  {
+                                                "post":  "@{operationId=mfa.enableTotp; tags=System.Object[]; requestBody=; responses=}"
+                                            },
+                  "/auth/mfa/challenge":  {
+                                              "post":  "@{operationId=mfa.challenge; tags=System.Object[]; requestBody=; responses=}"
+                                          },
+                  "/auth/mfa/verify":  {
+                                           "post":  "@{operationId=mfa.verify; tags=System.Object[]; requestBody=; responses=}"
+                                       },
+                  "/v1/users/list":  {
+                                         "get":  "@{operationId=v1.users.list; summary=Liste simplifiÃ©e des utilisateurs\r\n\r\nRetourne une liste simplifiÃ©e de tous les utilisateurs (id, name, email, role) \r\npour les formulaires (selects, autocompletes). Sans pagination; tags=System.Object[]; responses=}"
+                                     },
+                  "/v1/users/managers/list":  {
+                                                  "get":  "@{operationId=v1.users.managers.list; summary=Liste des managers\r\n\r\nRetourne une liste simplifiÃ©e de tous les managers actifs \r\npour les formulaires (selects, autocompletes). Sans pagination; tags=System.Object[]; responses=}"
+                                              },
+                  "/v1/users/assignable":  {
+                                               "get":  "@{operationId=v1.users.assignable; summary=Liste des utilisateurs assignables\r\n\r\nRetourne la liste des utilisateurs actifs pouvant Ãªtre assignÃ©s Ã  une visite.\r\nLa liste dÃ©pend du rÃ´le de l\u0027utilisateur connectÃ©:\r\n- Commercial: lui-mÃªme et ses collÃ¨gues de mÃªme niveau\r\n- Manager: lui-mÃªme, ses subordonnÃ©s et ses collÃ¨gues managers\r\n- Admin: tous les utilisateurs actifs; tags=System.Object[]; responses=}"
+                                           },
+                  "/v1/users/team":  {
+                                         "get":  "@{operationId=v1.users.team; summary=RÃ©cupÃ©rer l\u0027Ã©quipe d\u0027un manager\r\n\r\nRetourne la liste des subordonnÃ©s du manager connectÃ© (directs ou indirects selon le paramÃ¨tre); tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                     },
+                  "/v1/users/stats":  {
+                                          "get":  "@{operationId=v1.users.stats; summary=Statistiques globales des utilisateurs\r\n\r\nRetourne les statistiques complÃ¨tes des utilisateurs:\r\n- RÃ©partition par rÃ´le et statut\r\n- Utilisateurs les plus actifs (par nombre de visites)\r\n- Managers avec le plus de subordonnÃ©s\r\n- Utilisateurs rÃ©cents (30 derniers jours)\r\n- Taux d\u0027activation\r\n\r\nPermissions requises: users.view-all; tags=System.Object[]; responses=}"
+                                      },
+                  "/v1/users/{user}/subordinates":  {
+                                                        "get":  "@{operationId=v1.users.subordinates; summary=RÃ©cupÃ©rer les subordonnÃ©s d\u0027un utilisateur\r\n\r\nRetourne la liste des subordonnÃ©s d\u0027un utilisateur spÃ©cifique (directs ou indirects).\r\n\r\nPermissions requises: users.view ou users.view-all; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                    },
+                  "/v1/users/{user}/toggle-active":  {
+                                                         "patch":  "@{operationId=v1.users.toggle-active; summary=Activer/DÃ©sactiver un utilisateur\r\n\r\nInverse le statut actif d\u0027un utilisateur.\r\nSi dÃ©sactivÃ©, tous ses tokens OAuth sont rÃ©voquÃ©s.\r\n\r\nPermissions requises: users.update; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                     },
+                  "/v1/users/{user}/reset-password":  {
+                                                          "post":  "@{operationId=v1.users.reset-password; summary=RÃ©initialiser le mot de passe d\u0027un utilisateur\r\n\r\nGÃ©nÃ¨re un nouveau mot de passe temporaire, l\u0027envoie par email et rÃ©voque tous les tokens actifs.\r\n\r\nPermissions requises: users.reset-password; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                      },
+                  "/v1/users/{user}/roles":  {
+                                                 "get":  "@{operationId=v1.users.roles.get; summary=RÃ©cupÃ©rer les rÃ´les d\u0027un utilisateur\r\n\r\nRetourne la liste des rÃ´les assignÃ©s Ã  un utilisateur.\r\n\r\nPermissions requises: users.view ou users.view-all; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                                 "post":  "@{operationId=v1.users.roles.sync; summary=Synchroniser les rÃ´les d\u0027un utilisateur\r\n\r\nRemplace tous les rÃ´les d\u0027un utilisateur par les nouveaux rÃ´les fournis.\r\nAu moins un rÃ´le doit Ãªtre assignÃ©.\r\n\r\nPermissions requises: users.manage-roles; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}"
+                                             },
+                  "/v1/users":  {
+                                    "get":  "@{operationId=v1.users.index; summary=Liste des utilisateurs avec filtres et pagination\r\n\r\nRetourne une liste paginÃ©e des utilisateurs avec possibilitÃ© de filtrage. \r\nLes managers ne voient que leurs subordonnÃ©s, les admins voient tous les utilisateurs.\r\n\r\nPermissions requises: users.view ou users.view-all; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                    "post":  "@{operationId=v1.users.store; summary=CrÃ©er un nouvel utilisateur\r\n\r\nCrÃ©e un nouvel utilisateur avec ses rÃ´les et envoie un email de bienvenue.\r\nSi aucun mot de passe n\u0027est fourni, un mot de passe temporaire est gÃ©nÃ©rÃ© automatiquement.\r\n\r\nPermissions requises: users.create; tags=System.Object[]; requestBody=; responses=}"
+                                },
+                  "/v1/users/{user}":  {
+                                           "get":  "@{operationId=v1.users.show; summary=Afficher un utilisateur spÃ©cifique\r\n\r\nRetourne les dÃ©tails d\u0027un utilisateur spÃ©cifique. \r\nLes managers ne peuvent voir que leurs subordonnÃ©s.\r\n\r\nPermissions requises: users.view ou users.view-all; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                           "put":  "@{operationId=v1.users.update; summary=Mettre Ã  jour un utilisateur\r\n\r\nMet Ã  jour les informations d\u0027un utilisateur.\r\nVÃ©rifie les rÃ©fÃ©rences circulaires lors du changement de manager.\r\n\r\nPermissions requises: users.update; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}",
+                                           "delete":  "@{operationId=v1.users.destroy; summary=Supprimer un utilisateur (soft delete)\r\n\r\nSupprime un utilisateur (soft delete) et rÃ©voque tous ses tokens.\r\nUn utilisateur avec des subordonnÃ©s ne peut pas Ãªtre supprimÃ©.\r\n\r\nPermissions requises: users.delete; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                       },
+                  "/admin/roles":  {
+                                       "get":  "@{operationId=role.index; tags=System.Object[]; responses=}",
+                                       "post":  "@{operationId=role.store; tags=System.Object[]; requestBody=; responses=}"
+                                   },
+                  "/admin/roles/{role}":  {
+                                              "get":  "@{operationId=role.show; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                              "put":  "@{operationId=role.update; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}",
+                                              "delete":  "@{operationId=role.destroy; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                          },
+                  "/admin/roles/{role}/permissions":  {
+                                                          "post":  "@{operationId=role.assignPermissions; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}",
+                                                          "delete":  "@{operationId=role.removePermissions; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                      },
+                  "/admin/users/{user}/roles":  {
+                                                    "post":  "@{operationId=role.syncUserRoles; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}"
+                                                },
+                  "/admin/users/{user}/permissions":  {
+                                                          "post":  "@{operationId=role.syncUserPermissions; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}"
+                                                      },
+                  "/admin/permissions":  {
+                                             "get":  "@{operationId=permissionAdmin.index; tags=System.Object[]; responses=}"
+                                         },
+                  "/admin/permissions/{permission}":  {
+                                                          "patch":  "@{operationId=permissionAdmin.update; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}"
+                                                      },
+                  "/v1/roles/list":  {
+                                         "get":  "@{operationId=v1.roles.list; tags=System.Object[]; responses=}"
+                                     },
+                  "/v1/permissions/list":  {
+                                               "get":  "@{operationId=v1.permissions.list; tags=System.Object[]; responses=}"
+                                           },
+                  "/v1/clients/stats":  {
+                                            "get":  "@{operationId=v1.clients.stats; summary=Statistiques des clients; tags=System.Object[]; responses=}"
+                                        },
+                  "/v1/clients/{client}/convert-to-active":  {
+                                                                 "post":  "@{operationId=v1.clients.convert; summary=Convertir un prospect en client actif; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                             },
+                  "/v1/clients":  {
+                                      "get":  "@{operationId=v1.clients.index; summary=Liste des clients avec filtres et pagination; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                      "post":  "@{operationId=v1.clients.store; summary=CrÃ©er un nouveau client; tags=System.Object[]; requestBody=; responses=}"
+                                  },
+                  "/v1/clients/{client}":  {
+                                               "get":  "@{operationId=v1.clients.show; summary=Afficher un client spÃ©cifique; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                               "put":  "@{operationId=v1.clients.update; summary=Mettre Ã  jour un client; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}",
+                                               "delete":  "@{operationId=v1.clients.destroy; summary=Supprimer un client (soft delete); tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                           },
+                  "/v1/dashboard":  {
+                                        "get":  "@{operationId=v1.dashboard; summary=Dashboard principal avec statistiques et activitÃ©s; tags=System.Object[]; responses=}"
+                                    },
+                  "/v1/dashboard/charts":  {
+                                               "get":  "@{operationId=v1.dashboard.charts; summary=Statistiques pour les graphiques; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                           },
+                  "/v1/info":  {
+                                   "get":  "@{operationId=v1.docs.info; summary=Informations gÃ©nÃ©rales sur l\u0027API VIGIPILOTE; tags=System.Object[]; responses=}"
+                               },
+                  "/v1/quick-start":  {
+                                          "get":  "@{operationId=v1.docs.quick-start; summary=Guide de dÃ©marrage rapide; tags=System.Object[]; responses=}"
+                                      },
+                  "/v1/examples":  {
+                                       "get":  "@{operationId=v1.docs.examples; summary=Exemples de requÃªtes courantes; tags=System.Object[]; responses=}"
+                                   },
+                  "/v1/follow-ups/stats":  {
+                                               "get":  "@{operationId=v1.follow-ups.stats; summary=Statistiques des follow-ups; tags=System.Object[]; responses=}"
+                                           },
+                  "/v1/follow-ups/upcoming-actions":  {
+                                                          "get":  "@{operationId=v1.follow-ups.upcoming; summary=Actions Ã  venir (prochaines actions dues); tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                      },
+                  "/v1/follow-ups":  {
+                                         "get":  "@{operationId=v1.follow-ups.index; summary=Liste des follow-ups avec filtres; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                         "post":  "@{operationId=v1.follow-ups.store; summary=CrÃ©er un nouveau follow-up; tags=System.Object[]; requestBody=; responses=}"
+                                     },
+                  "/v1/follow-ups/{followUp}":  {
+                                                    "get":  "@{operationId=v1.follow-ups.show; summary=Afficher un follow-up spÃ©cifique; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                                    "put":  "@{operationId=v1.follow-ups.update; summary=Mettre Ã  jour un follow-up; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}",
+                                                    "delete":  "@{operationId=v1.follow-ups.destroy; summary=Supprimer un follow-up; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                },
+                  "/account/password":  {
+                                            "post":  "@{operationId=password.update; tags=System.Object[]; requestBody=; responses=}"
+                                        },
+                  "/v1/clients/{client}/focal-points":  {
+                                                            "post":  "@{operationId=v1.clients.focal-points.store; summary=CrÃ©er un nouveau point focal; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}",
+                                                            "get":  "@{operationId=v1.clients.focal-points.index; summary=Liste des points focaux d\u0027un client; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                        },
+                  "/v1/clients/{client}/focal-points/{focalPoint}":  {
+                                                                         "get":  "@{operationId=v1.clients.focal-points.show; summary=Afficher un point focal spÃ©cifique; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                                                         "put":  "@{operationId=v1.clients.focal-points.update; summary=Mettre Ã  jour un point focal; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}",
+                                                                         "delete":  "@{operationId=v1.clients.focal-points.destroy; summary=Supprimer un point focal; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                                     },
+                  "/v1/products/stats":  {
+                                             "get":  "@{operationId=v1.products.stats; summary=Statistiques des produits; tags=System.Object[]; responses=}"
+                                         },
+                  "/v1/products/categories":  {
+                                                  "get":  "@{operationId=v1.products.categories; summary=Liste des catÃ©gories de produits; tags=System.Object[]; responses=}"
+                                              },
+                  "/v1/products/{product}/toggle-active":  {
+                                                               "patch":  "@{operationId=v1.products.toggle; summary=Activer/dÃ©sactiver un produit; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                           },
+                  "/v1/products":  {
+                                       "get":  "@{operationId=v1.products.index; summary=Liste des produits avec filtres; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                       "post":  "@{operationId=v1.products.store; summary=CrÃ©er un nouveau produit; tags=System.Object[]; requestBody=; responses=}"
+                                   },
+                  "/v1/products/{product}":  {
+                                                 "get":  "@{operationId=v1.products.show; summary=Afficher un produit spÃ©cifique; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                                 "put":  "@{operationId=v1.products.update; summary=Mettre Ã  jour un produit; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}",
+                                                 "delete":  "@{operationId=v1.products.destroy; summary=Supprimer un produit; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                             },
+                  "/v1/reminders/stats":  {
+                                              "get":  "@{operationId=v1.reminders.stats; summary=Statistiques des rappels; tags=System.Object[]; responses=}"
+                                          },
+                  "/v1/reminders/due":  {
+                                            "get":  "@{operationId=v1.reminders.due; summary=Rappels dus (dashboard); tags=System.Object[]; responses=}"
+                                        },
+                  "/v1/reminders/upcoming":  {
+                                                 "get":  "@{operationId=v1.reminders.upcoming; summary=Rappels Ã  venir; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                             },
+                  "/v1/reminders/{reminder}/mark-done":  {
+                                                             "post":  "@{operationId=v1.reminders.mark-done; summary=Marquer un rappel comme terminÃ©; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                         },
+                  "/v1/reminders/{reminder}/reactivate":  {
+                                                              "post":  "@{operationId=v1.reminders.reactivate; summary=RÃ©activer un rappel terminÃ©; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}"
+                                                          },
+                  "/v1/reminders":  {
+                                        "get":  "@{operationId=v1.reminders.index; summary=Liste des rappels de l\u0027utilisateur; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                        "post":  "@{operationId=v1.reminders.store; summary=CrÃ©er un nouveau rappel; tags=System.Object[]; requestBody=; responses=}"
+                                    },
+                  "/v1/reminders/{reminder}":  {
+                                                   "get":  "@{operationId=v1.reminders.show; summary=Afficher un rappel spÃ©cifique; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                                   "put":  "@{operationId=v1.reminders.update; summary=Mettre Ã  jour un rappel; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}",
+                                                   "delete":  "@{operationId=v1.reminders.destroy; summary=Supprimer un rappel; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                               },
+                  "/v1/reports/stats":  {
+                                            "get":  "@{operationId=v1.reports.stats; summary=Statistiques des rapports; tags=System.Object[]; responses=}"
+                                        },
+                  "/v1/reports/{report}/download":  {
+                                                        "get":  "@{operationId=v1.reports.download; summary=TÃ©lÃ©charger le fichier d\u0027un rapport; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                    },
+                  "/v1/reports":  {
+                                      "get":  "@{operationId=v1.reports.index; summary=Liste des rapports avec filtres; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                      "post":  "@{operationId=v1.reports.store; summary=CrÃ©er un nouveau rapport; tags=System.Object[]; requestBody=; responses=}"
+                                  },
+                  "/v1/reports/{report}":  {
+                                               "get":  "@{operationId=v1.reports.show; summary=Afficher un rapport spÃ©cifique; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                               "put":  "@{operationId=v1.reports.update; summary=Mettre Ã  jour un rapport; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}",
+                                               "delete":  "@{operationId=v1.reports.destroy; summary=Supprimer un rapport; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                           },
+                  "/account/tokens":  {
+                                          "get":  "@{operationId=token.index; tags=System.Object[]; responses=}",
+                                          "delete":  "@{operationId=token.destroyAll; tags=System.Object[]; responses=}"
+                                      },
+                  "/account/tokens/{id}":  {
+                                               "delete":  "@{operationId=token.destroy; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                           },
+                  "/v1/action-types/stats":  {
+                                                 "get":  "@{operationId=v1.action-types.stats; summary=Statistiques d\u0027utilisation des types d\u0027actions; tags=System.Object[]; responses=}"
+                                             },
+                  "/v1/action-types/active":  {
+                                                  "get":  "@{operationId=v1.action-types.active; summary=Liste des types d\u0027actions actifs uniquement; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                              },
+                  "/v1/action-types/{actionType}/toggle-active":  {
+                                                                      "patch":  "@{operationId=v1.action-types.toggle; summary=Basculer le statut actif/inactif d\u0027un type d\u0027action; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                                  },
+                  "/v1/action-types":  {
+                                           "get":  "@{operationId=v1.action-types.index; summary=Liste des types d\u0027actions; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                           "post":  "@{operationId=v1.action-types.store; summary=CrÃ©er un nouveau type d\u0027action; tags=System.Object[]; requestBody=; responses=}"
+                                       },
+                  "/v1/action-types/{actionType}":  {
+                                                        "get":  "@{operationId=v1.action-types.show; summary=Afficher un type d\u0027action spÃ©cifique; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                                        "put":  "@{operationId=v1.action-types.update; summary=Mettre Ã  jour un type d\u0027action; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}",
+                                                        "delete":  "@{operationId=v1.action-types.destroy; summary=Supprimer un type d\u0027action; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                                    },
+                  "/v1/visits/stats":  {
+                                           "get":  "@{operationId=v1.visits.stats; summary=Statistiques des visites; tags=System.Object[]; responses=}"
+                                       },
+                  "/v1/visits/{visit}/reschedule":  {
+                                                        "post":  "@{operationId=v1.visits.reschedule; summary=Reprogrammer une visite; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}"
+                                                    },
+                  "/v1/visits/{visit}/cancel":  {
+                                                    "post":  "@{operationId=cancelVisit; description=Permet d\u0027annuler une visite planifiÃ©e avec une raison obligatoire.\nSeuls le crÃ©ateur, les utilisateurs assignÃ©s ou les admins peuvent annuler.; summary=Annuler une visite; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}"
+                                                },
+                  "/v1/visits/{visit}/close":  {
+                                                   "post":  "@{operationId=v1.visits.close; summary=ClÃ´turer une visite avec rapport obligatoire; tags=System.Object[]; parameters=System.Object[]; requestBody=; responses=}"
+                                               },
+                  "/v1/visits":  {
+                                     "get":  "@{operationId=getVisits; description=Retourne une liste paginÃ©e des visites selon le profil utilisateur :\n- Commerciaux : Leurs visites crÃ©Ã©es + assignÃ©es\n- Managers : Leurs visites + celles de leur Ã©quipe  \n- Admins : Toutes les visites; summary=Liste des visites avec filtres; tags=System.Object[]; parameters=System.Object[]; responses=}",
+                                     "post":  "@{operationId=v1.visits.store; summary=CrÃ©er une nouvelle visite avec multi-assignation; tags=System.Object[]; requestBody=; responses=}"
+                                 },
+                  "/v1/visits/{visit}":  {
+                                             "get":  "@{operationId=v1.visits.show; summary=Afficher une visite spÃ©cifique; tags=System.Object[]; parameters=System.Object[]; responses=}"
+                                         }
+              },
+    "components":  {
+                       "securitySchemes":  {
+                                               "http":  "@{type=http; scheme=bearer; bearerFormat=Bearer Token Authentication}"
+                                           },
+                       "schemas":  {
+                                       "App.Models.Permission":  "@{type=object; properties=; required=System.Object[]; title=App.Models.Permission}",
+                                       "Client":  "@{type=object; properties=; required=System.Object[]; title=Client}",
+                                       "ClientFocalPoint":  "@{type=object; properties=; required=System.Object[]; title=ClientFocalPoint}",
+                                       "FollowUp":  "@{type=object; properties=; required=System.Object[]; title=FollowUp}",
+                                       "Permission":  "@{type=object; properties=; required=System.Object[]; title=Permission}",
+                                       "Product":  "@{type=object; properties=; required=System.Object[]; title=Product}",
+                                       "Reminder":  "@{type=object; properties=; required=System.Object[]; title=Reminder}",
+                                       "Report":  "@{type=object; properties=; required=System.Object[]; title=Report}",
+                                       "Role":  "@{type=object; properties=; required=System.Object[]; title=Role}",
+                                       "StoreFocalPointRequest":  "@{type=object; properties=; required=System.Object[]; title=StoreFocalPointRequest}",
+                                       "StoreUserRequest":  "@{type=object; properties=; required=System.Object[]; title=StoreUserRequest}",
+                                       "StoreVisitRequest":  "@{type=object; properties=; required=System.Object[]; title=StoreVisitRequest}",
+                                       "UpdateFocalPointRequest":  "@{type=object; properties=; title=UpdateFocalPointRequest}",
+                                       "UpdateUserRequest":  "@{type=object; properties=; title=UpdateUserRequest}",
+                                       "User":  "@{type=object; properties=; required=System.Object[]; title=User}",
+                                       "UserDetailResource":  "@{type=object; properties=; required=System.Object[]; title=UserDetailResource}",
+                                       "UserListResource":  "@{type=object; properties=; required=System.Object[]; title=UserListResource}",
+                                       "UserResource":  "@{type=object; properties=; required=System.Object[]; title=UserResource}",
+                                       "Visit":  "@{type=object; properties=; required=System.Object[]; title=Visit}"
+                                   },
+                       "responses":  {
+                                         "ValidationException":  "@{description=Validation error; content=}",
+                                         "AuthenticationException":  "@{description=Unauthenticated; content=}",
+                                         "ModelNotFoundException":  "@{description=Not found; content=}",
+                                         "AuthorizationException":  "@{description=Authorization error; content=}"
+                                     }
+                   }
+}
